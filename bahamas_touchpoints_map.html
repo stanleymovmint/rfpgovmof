@@ -154,7 +154,9 @@
     </div>
 
     <div class="note">
-      Sources: Google Places (verified, accessed Jul 2026); IMF Country Report 19/201; Bank of The Bahamas Bill Pay documentation; Central Bank of The Bahamas. Bank of The Bahamas is ~82.6% government-owned (Public Treasury + National Insurance Board).
+      <b>Exhaustive layers:</b> Family Island Administrator (31 offices, bahamas.gov.bs + Customs Dept staff list), Police (14 Family Island Divisions, RBPF org structure), Customs/Immigration (32 official ports of entry, 2026 list), Bank of The Bahamas (all 12 branches + 8 offsite ATMs, bankbahamas.com). Grey "gap" pins are settlements with population but no dedicated Administrator's Office found. "(approx.)" in a name means division/branch HQ is confirmed for that settlement but the exact building address wasn't independently verified &mdash; a settlement-center coordinate is used instead.<br><br>
+      <b>Representative samples only (not exhaustive):</b> Post Office, Private Bill-Pay Agents.<br><br>
+      Bank of The Bahamas is ~82.6% government-owned (Public Treasury + National Insurance Board). BOB offsite ATMs are cash-only and cannot process Customs duties, VAT, Real Property Tax, or Business Licence bill-pay &mdash; only the 12 full branches can.
     </div>
   </div>
 
@@ -197,7 +199,9 @@ const CATEGORIES = {
   police:        { label: "Police Station", color: "#c62828", symbol: "\u25B2" },
   customs:       { label: "Customs / Immigration", color: "#e07b1a", symbol: "C" },
   bob:           { label: "Bank of The Bahamas (govt-majority-owned)", color: "#b8860b", symbol: "$" },
+  bob_atm:       { label: "BOB Offsite ATM (cash only, no bill-pay)", color: "#d4b483", symbol: "a" },
   private_agent: { label: "Private Bill-Pay / Remittance Agent", color: "#0f9aa4", symbol: "\u2666" },
+  gap:           { label: "Confirmed Gap \u2014 No Dedicated Office", color: "#8a8f98", symbol: "!" },
   capital:       { label: "Nassau (capital reference)", color: "#0f1b2b", symbol: "\u2605" },
 };
 
@@ -210,46 +214,131 @@ const AGENT_SERVICES_BILL = ["Utility bill payment","MoneyGram remittance","Mobi
 const AGENT_SERVICES_WALLET = ["Mobile wallet cash-in/out","Bill payment","Remittance"];
 
 const DATA = [
-  // --- Family Island Administrator offices ---
-  {name:"Marsh Harbour Government Complex", lat:26.5366948, lon:-77.0687911, category:"administrator", island:"Abaco", services:GOV_SERVICES},
-  {name:"Spanish Wells Administrator's Office", lat:25.5437906, lon:-76.7492478, category:"administrator", island:"Eleuthera district", services:GOV_SERVICES},
-  {name:"Administrator's Complex, George Town", lat:23.5069859, lon:-75.7693057, category:"administrator", island:"Exuma", services:GOV_SERVICES},
-  {name:"Administrator's Office, Abraham's Bay", lat:22.3695242, lon:-72.962899, category:"administrator", island:"Mayaguana", services:GOV_SERVICES},
-  {name:"Town Administration, Clarence Town", lat:23.0999029, lon:-74.9669403, category:"administrator", island:"Long Island", services:GOV_SERVICES},
-  {name:"Bimini & Cat Cay District Admin Office", lat:25.7278429, lon:-79.2960943, category:"administrator", island:"Bimini", services:GOV_SERVICES},
+  // --- Family Island Administrator offices (exhaustive per bahamas.gov.bs agency directory + Customs Dept staff list, Jul 2026) ---
+  {name:"Abaco Administrator's Office, Coopers Town", lat:26.8644215, lon:-77.5060438, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Grand Cay", lat:27.2162615, lon:-78.3230559, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Great Guana Cay", lat:26.6766265, lon:-77.1269438, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Green Turtle Cay", lat:26.7579438, lon:-77.3285500, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Hope Town", lat:26.5009504, lon:-76.9959872, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Marsh Harbour Government Complex (Administrator)", lat:26.5366948, lon:-77.0687911, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Moore's Island", lat:26.304823, lon:-77.55621, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Abaco Administrator's Office, Sandy Point", lat:26.0076969, lon:-77.3812494, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Acklins Administrator's Office, Mason's Bay", lat:22.5408317, lon:-73.8948295, category:"administrator", island:"Acklins", services:GOV_SERVICES},
+  {name:"Andros Administrator's Office, Mangrove Cay (Moxey Town)", lat:24.2947527, lon:-77.6966977, category:"administrator", island:"Andros", services:GOV_SERVICES},
+  {name:"Andros Administrator's Office, Nicholls Town", lat:25.1350399, lon:-78.0109764, category:"administrator", island:"Andros (North)", services:GOV_SERVICES},
+  {name:"Andros Administrator's Office, Kemp's Bay", lat:24.0543407, lon:-77.5411625, category:"administrator", island:"Andros (South)", services:GOV_SERVICES},
+  {name:"Berry Island Administrator's Office, Bullocks Harbour", lat:25.7517989, lon:-77.866968, category:"administrator", island:"Berry Islands", services:GOV_SERVICES},
+  {name:"Bimini & Cat Cay Administrator's Office, Alice Town", lat:25.7278429, lon:-79.2960943, category:"administrator", island:"Bimini", services:GOV_SERVICES},
+  {name:"Cat Island Administrator's Office, Arthur's Town", lat:24.6233771, lon:-75.6702647, category:"administrator", island:"Cat Island", services:GOV_SERVICES},
+  {name:"Cat Island Administrator's Office, New Bight", lat:24.3152048, lon:-75.4541384, category:"administrator", island:"Cat Island", services:GOV_SERVICES},
+  {name:"Crooked Island & Long Cay Administrator's Office, Colonel Hill", lat:22.7542934, lon:-74.2069268, category:"administrator", island:"Crooked Island", services:GOV_SERVICES},
+  {name:"Eleuthera Administrator's Office, Governor's Harbour", lat:25.1940299, lon:-76.2450088, category:"administrator", island:"Eleuthera", services:GOV_SERVICES},
+  {name:"Eleuthera Administrator's Office, Harbour Island", lat:25.50011, lon:-76.6340511, category:"administrator", island:"Eleuthera", services:GOV_SERVICES},
+  {name:"Eleuthera Administrator's Office, Rock Sound", lat:24.8742355, lon:-76.1620934, category:"administrator", island:"Eleuthera", services:GOV_SERVICES},
+  {name:"Eleuthera Administrator's Office, Spanish Wells", lat:25.5437906, lon:-76.7492478, category:"administrator", island:"Eleuthera", services:GOV_SERVICES},
+  {name:"Eleuthera Administrator's Office, Upper Bogue", lat:25.4510143, lon:-76.6687038, category:"administrator", island:"Eleuthera", services:GOV_SERVICES},
+  {name:"Exuma Administrator's Office, Black Point", lat:24.0861912, lon:-76.3955603, category:"administrator", island:"Exuma", services:GOV_SERVICES},
+  {name:"Exuma Administrator's Complex, George Town", lat:23.5069859, lon:-75.7693057, category:"administrator", island:"Exuma", services:GOV_SERVICES},
+  {name:"Grand Bahama Administrator's Office, Eight Mile Rock", lat:26.5338078, lon:-78.7934398, category:"administrator", island:"Grand Bahama", services:GOV_SERVICES},
+  {name:"Grand Bahama Administrator's Office, Freeport", lat:26.5330, lon:-78.6950, category:"administrator", island:"Grand Bahama", services:GOV_SERVICES},
+  {name:"Grand Bahama Administrator's Office, High Rock", lat:26.6239333, lon:-78.2832069, category:"administrator", island:"Grand Bahama", services:GOV_SERVICES},
+  {name:"Inagua Administrator's Office, Matthew Town", lat:20.9408006, lon:-73.6683371, category:"administrator", island:"Inagua", services:GOV_SERVICES},
+  {name:"Long Island Administrator's Office, Clarence Town", lat:23.0999029, lon:-74.9669403, category:"administrator", island:"Long Island", services:GOV_SERVICES},
+  {name:"Mayaguana Administrator's Office, Abraham's Bay", lat:22.3695242, lon:-72.962899, category:"administrator", island:"Mayaguana", services:GOV_SERVICES},
+  {name:"San Salvador Administrator's Office, Cockburn Town", lat:24.0527442, lon:-74.5302159, category:"administrator", island:"San Salvador", services:GOV_SERVICES},
 
   // --- Combined complex ---
   {name:"Central Andros Administrative Complex", lat:24.7324214, lon:-77.7947221, category:"combined", island:"Andros (Fresh Creek)", services:["Administrator","Police","Post Office"]},
 
-  // --- Post Offices ---
+  // --- Confirmed gaps ---
+  {name:"Duncan Town, Ragged Island \u2014 no dedicated Administrator's Office", lat:22.197186, lon:-75.7240654, category:"gap", island:"Ragged Island", services:["Administered remotely from Exuma (George Town/Black Point office)"]},
+  {name:"Port Nelson, Rum Cay \u2014 no dedicated Administrator's Office confirmed", lat:23.6522493, lon:-74.8404784, category:"gap", island:"Rum Cay", services:["No standalone office found; nearest confirmed office is San Salvador"]},
+
+  // --- Police (RBPF Family Island Divisions; exact station coords where confirmed, division-HQ settlement coords otherwise) ---
+  {name:"Central Police Station, Freeport", lat:26.5369367, lon:-78.6959825, category:"police", island:"Grand Bahama", services:POLICE_SERVICES},
+  {name:"Marsh Harbour Police Station (Abaco Division HQ)", lat:26.536711, lon:-77.0690878, category:"police", island:"Abaco", services:POLICE_SERVICES},
+  {name:"Georgetown Police Station (Exuma, Ragged Island & Cays Division HQ)", lat:23.5069102, lon:-75.7692095, category:"police", island:"Exuma", services:POLICE_SERVICES},
+  {name:"Governor's Harbour Police Station (Eleuthera Division HQ)", lat:25.19543, lon:-76.2440845, category:"police", island:"Eleuthera", services:POLICE_SERVICES},
+  {name:"Nicholl's Town Police Station (North Andros Division HQ)", lat:25.1443929, lon:-78.0227495, category:"police", island:"Andros (North)", services:POLICE_SERVICES},
+  {name:"South Andros Division HQ, Kemp's Bay (approx.)", lat:24.0543407, lon:-77.5411625, category:"police", island:"Andros (South)", services:POLICE_SERVICES},
+  {name:"Berry Island & Chub Cay Division HQ, Bullocks Harbour (approx.)", lat:25.7517989, lon:-77.866968, category:"police", island:"Berry Islands", services:POLICE_SERVICES},
+  {name:"Bimini Division HQ, Alice Town (approx.)", lat:25.7278429, lon:-79.2960943, category:"police", island:"Bimini", services:POLICE_SERVICES},
+  {name:"Cat Island Division HQ, New Bight (approx.)", lat:24.3152048, lon:-75.4541384, category:"police", island:"Cat Island", services:POLICE_SERVICES},
+  {name:"Acklins, Crooked Island & Long Cay Division HQ, Colonel Hill (approx.)", lat:22.7542934, lon:-74.2069268, category:"police", island:"Crooked Island", services:POLICE_SERVICES},
+  {name:"Inagua Division HQ, Matthew Town (approx.)", lat:20.9408006, lon:-73.6683371, category:"police", island:"Inagua", services:POLICE_SERVICES},
+  {name:"Long Island Division HQ, Clarence Town (approx.)", lat:23.0999029, lon:-74.9669403, category:"police", island:"Long Island", services:POLICE_SERVICES},
+  {name:"Mayaguana Division HQ, Abraham's Bay (approx.)", lat:22.3695242, lon:-72.962899, category:"police", island:"Mayaguana", services:POLICE_SERVICES},
+  {name:"San Salvador & Rum Cay Division HQ, Cockburn Town (approx.)", lat:24.0527442, lon:-74.5302159, category:"police", island:"San Salvador", services:POLICE_SERVICES},
+
+  // --- Customs / Immigration (exhaustive per official 2026 Bahamas Ports of Entry list) ---
+  {name:"Walker's Cay Customs", lat:27.2599407, lon:-78.4034188, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+  {name:"Spanish Cay Customs", lat:26.9378916, lon:-77.5240003, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+  {name:"Green Turtle Cay Customs", lat:26.7579438, lon:-77.3285500, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+  {name:"Treasure Cay Airport Customs", lat:26.7427831, lon:-77.3880025, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+  {name:"Marsh Harbour Customs & Immigration", lat:26.5439794, lon:-77.0572183, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+  {name:"West End (Old Bahama Bay) Customs", lat:26.7005196, lon:-78.9906688, category:"customs", island:"Grand Bahama", services:CUSTOMS_SERVICES},
+  {name:"Freeport Harbour Customs", lat:26.5187369, lon:-78.7709963, category:"customs", island:"Grand Bahama", services:CUSTOMS_SERVICES},
+  {name:"Grand Bahama International Airport Customs", lat:26.547759, lon:-78.7025205, category:"customs", island:"Grand Bahama", services:CUSTOMS_SERVICES},
+  {name:"Bimini Main Office & Public Dock Customs, Alice Town", lat:25.7278429, lon:-79.2960943, category:"customs", island:"Bimini", services:CUSTOMS_SERVICES},
+  {name:"South Bimini Airport Customs", lat:25.7013619, lon:-79.2725993, category:"customs", island:"Bimini", services:CUSTOMS_SERVICES},
+  {name:"Cat Cay Customs", lat:25.5333333, lon:-79.2833333, category:"customs", island:"Bimini", services:CUSTOMS_SERVICES},
+  {name:"Great Harbour Cay Airport Customs", lat:25.7413107, lon:-77.8444624, category:"customs", island:"Berry Islands", services:CUSTOMS_SERVICES},
+  {name:"Bullock's Harbour Dock Customs", lat:25.7517989, lon:-77.866968, category:"customs", island:"Berry Islands", services:CUSTOMS_SERVICES},
+  {name:"Chub Cay Airport/Marina Customs", lat:25.4186961, lon:-77.8850221, category:"customs", island:"Berry Islands", services:CUSTOMS_SERVICES},
+  {name:"Prince George Dock Customs, Nassau", lat:25.0792324, lon:-77.3399657, category:"customs", island:"New Providence", services:CUSTOMS_SERVICES},
+  {name:"Lynden Pindling Intl Airport Customs, Nassau", lat:25.0501926, lon:-77.4659806, category:"customs", island:"New Providence", services:CUSTOMS_SERVICES},
+  {name:"San Andros Airport Customs", lat:25.0537041, lon:-78.0423179, category:"customs", island:"Andros (North)", services:CUSTOMS_SERVICES},
+  {name:"Fresh Creek Dock Customs (Andros Town)", lat:24.7324214, lon:-77.7947221, category:"customs", island:"Andros", services:CUSTOMS_SERVICES},
+  {name:"Congo Town Airport Customs (South Andros)", lat:24.1565751, lon:-77.5837637, category:"customs", island:"Andros (South)", services:CUSTOMS_SERVICES},
+  {name:"North Eleuthera Airport Customs", lat:25.4763567, lon:-76.6826452, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"Spanish Wells Dock Customs", lat:25.5437906, lon:-76.7492478, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"Harbour Island Dock Customs", lat:25.50011, lon:-76.6340511, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"Governor's Harbour Dock Customs", lat:25.1940299, lon:-76.2450088, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"Governor's Harbour Airport Customs", lat:25.2778045, lon:-76.325847, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"Rock Sound Airport Customs", lat:24.8891117, lon:-76.1689126, category:"customs", island:"Eleuthera", services:CUSTOMS_SERVICES},
+  {name:"George Town Dock Customs (Main Office)", lat:23.5069859, lon:-75.7693057, category:"customs", island:"Exuma", services:CUSTOMS_SERVICES},
+  {name:"Exuma Intl Airport Customs (Emerald Bay)", lat:23.5636217, lon:-75.8738254, category:"customs", island:"Exuma", services:CUSTOMS_SERVICES},
+  {name:"New Bight Airport Customs", lat:24.3152048, lon:-75.4541384, category:"customs", island:"Cat Island", services:CUSTOMS_SERVICES},
+  {name:"Smith's Bay Dock Customs (approx.)", lat:24.6233771, lon:-75.6702647, category:"customs", island:"Cat Island", services:CUSTOMS_SERVICES},
+  {name:"Stella Maris Airport & Dock Customs", lat:23.5816334, lon:-75.2643516, category:"customs", island:"Long Island", services:CUSTOMS_SERVICES},
+  {name:"San Salvador Airport Customs", lat:24.0652767, lon:-74.5315343, category:"customs", island:"San Salvador", services:CUSTOMS_SERVICES},
+  {name:"Matthew Town Dock Customs", lat:20.9408006, lon:-73.6683371, category:"customs", island:"Inagua", services:CUSTOMS_SERVICES},
+
+  // --- Bank of The Bahamas: all 12 official branches (bankbahamas.com, Jul 2026) ---
+  {name:"BOB Shirley Street \u2013 Main Branch", lat:25.076416, lon:-77.342049, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"BOB Carmichael Road Branch", lat:25.025942, lon:-77.364703, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"BOB JFK Drive Branch (approx. \u2014 intersection geocode)", lat:25.0428, lon:-77.3287, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"BOB Village Road Branch", lat:25.057514, lon:-77.315168, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"BOB Freeport Branch", lat:26.533717, lon:-78.694092, category:"bob", island:"Grand Bahama", services:BOB_SERVICES},
+  {name:"BOB Kemp's Bay Branch", lat:24.00715, lon:-77.522836, category:"bob", island:"Andros (South)", services:BOB_SERVICES},
+  {name:"BOB Mangrove Cay Branch", lat:24.263715, lon:-77.66407, category:"bob", island:"Andros", services:BOB_SERVICES},
+  {name:"BOB Bimini Branch, Alice Town", lat:25.724556, lon:-79.298601, category:"bob", island:"Bimini", services:BOB_SERVICES},
+  {name:"BOB Cat Island Branch, Knowles", lat:24.352845, lon:-75.500364, category:"bob", island:"Cat Island", services:BOB_SERVICES},
+  {name:"BOB Eleuthera Branch, Rock Sound", lat:24.874221, lon:-76.161993, category:"bob", island:"Eleuthera", services:BOB_SERVICES},
+  {name:"BOB Inagua Branch, Matthew Town", lat:20.950644, lon:-73.677256, category:"bob", island:"Inagua", services:BOB_SERVICES},
+  {name:"BOB San Salvador Branch, Cockburn Town", lat:24.055723, lon:-74.534919, category:"bob", island:"San Salvador", services:BOB_SERVICES},
+
+  // --- BOB offsite ATMs (cash withdrawal/deposit only \u2014 cannot process Customs/VAT/Property Tax bill-pay) ---
+  {name:"BOB ATM, Ministry of Education Bldg (Thompson Blvd)", lat:25.0470, lon:-77.3400, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, Island Luck Bldg (Cable Beach)", lat:25.0680, lon:-77.3920, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, Bahamas Development Bank (Robinson Rd)", lat:25.048961, lon:-77.339898, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, RUBiS Gladstone Road", lat:25.0270, lon:-77.3550, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, Arawak Cay (West Bay St)", lat:25.0790, lon:-77.3540, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, Quality Home Centre (Prince Charles Dr)", lat:25.0570, lon:-77.3350, category:"bob_atm", island:"New Providence", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, FOCOL Station Eight-Mile Rock", lat:26.5338078, lon:-78.7934398, category:"bob_atm", island:"Grand Bahama", services:["ATM cash withdrawal/deposit only"]},
+  {name:"BOB ATM, Abaco Cash N' Go (Resilience Plaza)", lat:26.5366948, lon:-77.0687911, category:"bob_atm", island:"Abaco", services:["ATM cash withdrawal/deposit only"]},
+
+  // --- Post Offices (representative sample \u2014 NOT exhaustive; official postal directory lacks a clean settlement-level list) ---
   {name:"Post Office, Freeport", lat:26.5339361, lon:-78.6950891, category:"post_office", island:"Grand Bahama", services:POST_SERVICES},
   {name:"Post Office (Main), Marsh Harbour", lat:26.5365343, lon:-77.0690858, category:"post_office", island:"Abaco", services:POST_SERVICES},
   {name:"Post Office, Governor's Harbour", lat:25.1940299, lon:-76.2450088, category:"post_office", island:"Eleuthera", services:POST_SERVICES},
   {name:"Bahamas Post Office, George Town", lat:23.5070323, lon:-75.7694328, category:"post_office", island:"Exuma", services:POST_SERVICES},
 
-  // --- Police ---
-  {name:"Central Police Station, Freeport", lat:26.5369367, lon:-78.6959825, category:"police", island:"Grand Bahama", services:POLICE_SERVICES},
-  {name:"Marsh Harbour Police Station", lat:26.536711, lon:-77.0690878, category:"police", island:"Abaco", services:POLICE_SERVICES},
-  {name:"Georgetown Police Station", lat:23.5069102, lon:-75.7692095, category:"police", island:"Exuma", services:POLICE_SERVICES},
-  {name:"Governor's Harbour Police Station", lat:25.19543, lon:-76.2440845, category:"police", island:"Eleuthera", services:POLICE_SERVICES},
-
-  // --- Customs ---
-  {name:"Inagua Customs and Immigration", lat:20.9668436, lon:-73.6785795, category:"customs", island:"Inagua", services:CUSTOMS_SERVICES},
-  {name:"Customs & Immigration, Marsh Harbour", lat:26.5439794, lon:-77.0572183, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
-
-  // --- Bank of The Bahamas (govt-majority-owned; the de facto govt payment agency network) ---
-  {name:"Bank of The Bahamas, Bernard Rd", lat:25.0577892, lon:-77.3152457, category:"bob", island:"New Providence", services:BOB_SERVICES},
-  {name:"Bank of The Bahamas, Carmichael Rd", lat:25.0263786, lon:-77.3655959, category:"bob", island:"New Providence", services:BOB_SERVICES},
-  {name:"Bank of The Bahamas, Shirley St", lat:25.0765148, lon:-77.3420116, category:"bob", island:"New Providence", services:BOB_SERVICES},
-  {name:"Bank of The Bahamas, Freeport (Kent St)", lat:26.5328241, lon:-78.6941001, category:"bob", island:"Grand Bahama", services:BOB_SERVICES},
-  {name:"Bank of The Bahamas, Rock Sound", lat:24.8742355, lon:-76.1620934, category:"bob", island:"Eleuthera", services:BOB_SERVICES},
-  {name:"Bank of The Bahamas, Deep Creek (South Andros)", lat:24.0058237, lon:-77.5292550, category:"bob", island:"Andros", services:BOB_SERVICES},
-
-  // --- Private bill-pay / remittance agents ---
+  // --- Private bill-pay / remittance agents (representative sample \u2014 not exhaustive) ---
   {name:"Cash N' Go, Baillou Hill Rd", lat:25.077788, lon:-77.344935, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
   {name:"Cash N' Go, Palmdale (Rosetta St)", lat:25.068567, lon:-77.3297656, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
   {name:"CashWiz, Freeport", lat:26.533819, lon:-78.696326, category:"private_agent", island:"Grand Bahama", services:AGENT_SERVICES_BILL},
-  {name:"Mobile Go Bahamas (Les Fountain Plaza)", lat:26.5223812, lon:-78.6635420, category:"private_agent", island:"Grand Bahama", services:["Mobile top-up","SunCash/UniBucks cash-in"]},
+  {name:"Mobile Go Bahamas (Les Fountain Plaza)", lat:26.5223812, lon:-78.663542, category:"private_agent", island:"Grand Bahama", services:["Mobile top-up","SunCash/UniBucks cash-in"]},
   {name:"Omni Financial Group, Carmichael Rd", lat:25.0189298, lon:-77.3814667, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
   {name:"OMNI Financial Group, Head Office", lat:25.0771381, lon:-77.3408157, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
   {name:"OMNI, The Mall at Marathon", lat:25.0512774, lon:-77.3277126, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
