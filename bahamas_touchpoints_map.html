@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bahamas Payment &amp; Government Touchpoints</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css" />
+<style>
+  :root{
+    --ink:#0f1b2b;
+    --slate:#3a4a5e;
+    --mist:#7f92a6;
+    --paper:#f4f7fa;
+    --line:#d7e0e8;
+    --navy:#12314f;
+    --accent:#c7601f;
+    --admin:#2166ac;
+    --combined:#7b2d8e;
+    --post:#238b45;
+    --police:#c62828;
+    --customs:#e07b1a;
+    --bob:#b8860b;
+    --agent:#0f9aa4;
+    font-family: 'Iowan Old Style', 'Georgia', serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);}
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  header{
+    background:var(--navy); color:#fff; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    border-bottom:3px solid var(--accent);
+  }
+  header h1{
+    font-family:'Iowan Old Style','Georgia',serif;
+    font-size:1.15rem; margin:0; font-weight:600; letter-spacing:0.2px;
+  }
+  header .sub{font-size:0.75rem; color:#b9c6d6; margin-top:2px; font-family: -apple-system, sans-serif;}
+  .view-toggle{display:flex; gap:6px;}
+  .view-toggle button{
+    background:transparent; border:1px solid #5b7793; color:#dce6ef;
+    padding:7px 14px; border-radius:5px; cursor:pointer; font-size:0.82rem;
+    font-family:-apple-system,sans-serif; transition:all .15s;
+  }
+  .view-toggle button.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
+  .view-toggle button:hover:not(.active){background:#1d4467;}
+
+  #main{flex:1; display:flex; overflow:hidden; position:relative;}
+
+  #sidebar{
+    width:260px; min-width:260px; background:#fff; border-right:1px solid var(--line);
+    padding:16px; overflow-y:auto; font-size:0.83rem;
+  }
+  #sidebar h2{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--mist); margin:0 0 10px 0; font-weight:700;}
+  .legend-item{display:flex; align-items:center; gap:8px; padding:6px 4px; border-radius:5px; cursor:pointer; transition:background .12s;}
+  .legend-item:hover{background:var(--paper);}
+  .legend-item input{margin:0; cursor:pointer;}
+  .legend-dot{width:13px; height:13px; border-radius:50%; flex-shrink:0; border:1.5px solid rgba(0,0,0,0.15);}
+  .legend-label{flex:1; color:var(--slate); font-size:0.8rem;}
+  .legend-count{color:var(--mist); font-size:0.72rem; font-variant-numeric:tabular-nums;}
+  .divider{height:1px; background:var(--line); margin:14px 0;}
+  .stat-block{background:var(--paper); border-radius:8px; padding:12px; margin-bottom:14px; border:1px solid var(--line);}
+  .stat-num{font-size:1.6rem; font-weight:700; color:var(--navy); line-height:1;}
+  .stat-label{font-size:0.72rem; color:var(--mist); margin-top:3px;}
+  .note{font-size:0.74rem; color:var(--mist); line-height:1.5; margin-top:14px;}
+  .zoom-hint{
+    font-size:0.72rem; color:var(--mist); background:var(--paper); border:1px solid var(--line);
+    border-radius:6px; padding:8px 10px; margin-top:10px; line-height:1.45;
+  }
+
+  #map-wrap{flex:1; position:relative;}
+  #map{width:100%; height:100%;}
+
+  .leaflet-tooltip.place-label{
+    background:rgba(15,27,43,0.92); color:#fff; border:none; border-radius:4px;
+    font-size:11px; padding:3px 7px; box-shadow:none; font-family:-apple-system,sans-serif;
+  }
+  .leaflet-popup-content-wrapper{border-radius:8px;}
+  .popup-title{font-weight:700; font-size:0.88rem; margin-bottom:2px; color:var(--navy);}
+  .popup-cat{font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; font-weight:700;}
+  .popup-row{font-size:0.78rem; color:var(--slate); margin:2px 0;}
+  .popup-services{margin-top:6px; font-size:0.75rem;}
+  .popup-services span{
+    display:inline-block; background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:2px 8px; margin:2px 3px 0 0; font-size:0.68rem; color:var(--slate);
+  }
+
+  #table-view{
+    display:none; flex:1; overflow:auto; padding:18px 22px; background:#fff;
+  }
+  #table-view.active{display:block;}
+  #map-wrap.hidden, #sidebar.hidden-for-table{display:none;}
+
+  .table-controls{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center;}
+  .table-controls input[type=text]{
+    padding:8px 12px; border:1px solid var(--line); border-radius:6px; font-size:0.85rem; width:220px;
+    font-family:-apple-system,sans-serif;
+  }
+  .table-controls select{
+    padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:0.85rem;
+    font-family:-apple-system,sans-serif; background:#fff;
+  }
+  table{border-collapse:collapse; width:100%; font-size:0.8rem; font-family:-apple-system,sans-serif;}
+  thead th{
+    text-align:left; padding:9px 10px; background:var(--navy); color:#fff; position:sticky; top:0;
+    cursor:pointer; user-select:none; font-weight:600; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  thead th:hover{background:#1d4467;}
+  tbody tr{border-bottom:1px solid var(--line); cursor:pointer;}
+  tbody tr:hover{background:var(--paper);}
+  tbody td{padding:8px 10px; color:var(--slate); vertical-align:top;}
+  .cat-pill{
+    display:inline-block; padding:2px 9px; border-radius:10px; font-size:0.68rem; font-weight:700;
+    color:#fff; white-space:nowrap;
+  }
+  .mono{font-family:'SF Mono',Menlo,monospace; font-size:0.74rem; color:var(--mist);}
+  .svc-tags span{
+    display:inline-block; background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:1px 7px; margin:1px 2px 1px 0; font-size:0.68rem; color:var(--slate);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Bahamas Payment &amp; Government Touchpoints</h1>
+    <div class="sub">Government offices, Bank of The Bahamas branches &amp; private bill-pay agents</div>
+  </div>
+  <div class="view-toggle">
+    <button id="btn-map" class="active">Map View</button>
+    <button id="btn-table">Table View</button>
+  </div>
+</header>
+
+<div id="main">
+  <div id="sidebar">
+    <h2>Layers</h2>
+    <div id="legend"></div>
+
+    <div class="divider"></div>
+    <div class="stat-block">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Total mapped locations</div>
+    </div>
+
+    <div class="zoom-hint">
+      <b>Zoom in</b> to reveal individual labels and separate overlapping pins (many sit in the same town center). <b>Zoom out</b> to see the archipelago-wide spread pattern by category.
+    </div>
+
+    <div class="note">
+      Sources: Google Places (verified, accessed Jul 2026); IMF Country Report 19/201; Bank of The Bahamas Bill Pay documentation; Central Bank of The Bahamas. Bank of The Bahamas is ~82.6% government-owned (Public Treasury + National Insurance Board).
+    </div>
+  </div>
+
+  <div id="map-wrap">
+    <div id="map"></div>
+  </div>
+
+  <div id="table-view">
+    <div class="table-controls">
+      <input type="text" id="search-box" placeholder="Search name, island, service...">
+      <select id="filter-cat"><option value="">All categories</option></select>
+      <select id="filter-island"><option value="">All islands</option></select>
+    </div>
+    <table id="data-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name</th>
+          <th data-key="categoryLabel">Category</th>
+          <th data-key="island">Island / Settlement</th>
+          <th data-key="lat">Lat</th>
+          <th data-key="lon">Lon</th>
+          <th data-key="servicesStr">Services</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script>
+/* ---------------------------------------------------------
+   DATA
+--------------------------------------------------------- */
+const CATEGORIES = {
+  administrator: { label: "Family Island Administrator", color: "#2166ac", symbol: "A" },
+  combined:      { label: "Combined Complex (Admin+Police+PO)", color: "#7b2d8e", symbol: "\u2605" },
+  post_office:   { label: "Post Office", color: "#238b45", symbol: "P" },
+  police:        { label: "Police Station", color: "#c62828", symbol: "\u25B2" },
+  customs:       { label: "Customs / Immigration", color: "#e07b1a", symbol: "C" },
+  bob:           { label: "Bank of The Bahamas (govt-majority-owned)", color: "#b8860b", symbol: "$" },
+  private_agent: { label: "Private Bill-Pay / Remittance Agent", color: "#0f9aa4", symbol: "\u2666" },
+  capital:       { label: "Nassau (capital reference)", color: "#0f1b2b", symbol: "\u2605" },
+};
+
+const GOV_SERVICES = ["Vital records","Permits/licences","Local governance liaison"];
+const POST_SERVICES = ["Mail","Money orders","Bill drop-off"];
+const POLICE_SERVICES = ["Law enforcement","Character certificates","Reports/complaints"];
+const CUSTOMS_SERVICES = ["Duties","Immigration processing","Import VAT"];
+const BOB_SERVICES = ["Customs duties","VAT (incl. imports)","Real Property Tax","Business Licence fees","Deposits/withdrawals","General banking"];
+const AGENT_SERVICES_BILL = ["Utility bill payment","MoneyGram remittance","Mobile top-up"];
+const AGENT_SERVICES_WALLET = ["Mobile wallet cash-in/out","Bill payment","Remittance"];
+
+const DATA = [
+  // --- Family Island Administrator offices ---
+  {name:"Marsh Harbour Government Complex", lat:26.5366948, lon:-77.0687911, category:"administrator", island:"Abaco", services:GOV_SERVICES},
+  {name:"Spanish Wells Administrator's Office", lat:25.5437906, lon:-76.7492478, category:"administrator", island:"Eleuthera district", services:GOV_SERVICES},
+  {name:"Administrator's Complex, George Town", lat:23.5069859, lon:-75.7693057, category:"administrator", island:"Exuma", services:GOV_SERVICES},
+  {name:"Administrator's Office, Abraham's Bay", lat:22.3695242, lon:-72.962899, category:"administrator", island:"Mayaguana", services:GOV_SERVICES},
+  {name:"Town Administration, Clarence Town", lat:23.0999029, lon:-74.9669403, category:"administrator", island:"Long Island", services:GOV_SERVICES},
+  {name:"Bimini & Cat Cay District Admin Office", lat:25.7278429, lon:-79.2960943, category:"administrator", island:"Bimini", services:GOV_SERVICES},
+
+  // --- Combined complex ---
+  {name:"Central Andros Administrative Complex", lat:24.7324214, lon:-77.7947221, category:"combined", island:"Andros (Fresh Creek)", services:["Administrator","Police","Post Office"]},
+
+  // --- Post Offices ---
+  {name:"Post Office, Freeport", lat:26.5339361, lon:-78.6950891, category:"post_office", island:"Grand Bahama", services:POST_SERVICES},
+  {name:"Post Office (Main), Marsh Harbour", lat:26.5365343, lon:-77.0690858, category:"post_office", island:"Abaco", services:POST_SERVICES},
+  {name:"Post Office, Governor's Harbour", lat:25.1940299, lon:-76.2450088, category:"post_office", island:"Eleuthera", services:POST_SERVICES},
+  {name:"Bahamas Post Office, George Town", lat:23.5070323, lon:-75.7694328, category:"post_office", island:"Exuma", services:POST_SERVICES},
+
+  // --- Police ---
+  {name:"Central Police Station, Freeport", lat:26.5369367, lon:-78.6959825, category:"police", island:"Grand Bahama", services:POLICE_SERVICES},
+  {name:"Marsh Harbour Police Station", lat:26.536711, lon:-77.0690878, category:"police", island:"Abaco", services:POLICE_SERVICES},
+  {name:"Georgetown Police Station", lat:23.5069102, lon:-75.7692095, category:"police", island:"Exuma", services:POLICE_SERVICES},
+  {name:"Governor's Harbour Police Station", lat:25.19543, lon:-76.2440845, category:"police", island:"Eleuthera", services:POLICE_SERVICES},
+
+  // --- Customs ---
+  {name:"Inagua Customs and Immigration", lat:20.9668436, lon:-73.6785795, category:"customs", island:"Inagua", services:CUSTOMS_SERVICES},
+  {name:"Customs & Immigration, Marsh Harbour", lat:26.5439794, lon:-77.0572183, category:"customs", island:"Abaco", services:CUSTOMS_SERVICES},
+
+  // --- Bank of The Bahamas (govt-majority-owned; the de facto govt payment agency network) ---
+  {name:"Bank of The Bahamas, Bernard Rd", lat:25.0577892, lon:-77.3152457, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"Bank of The Bahamas, Carmichael Rd", lat:25.0263786, lon:-77.3655959, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"Bank of The Bahamas, Shirley St", lat:25.0765148, lon:-77.3420116, category:"bob", island:"New Providence", services:BOB_SERVICES},
+  {name:"Bank of The Bahamas, Freeport (Kent St)", lat:26.5328241, lon:-78.6941001, category:"bob", island:"Grand Bahama", services:BOB_SERVICES},
+  {name:"Bank of The Bahamas, Rock Sound", lat:24.8742355, lon:-76.1620934, category:"bob", island:"Eleuthera", services:BOB_SERVICES},
+  {name:"Bank of The Bahamas, Deep Creek (South Andros)", lat:24.0058237, lon:-77.5292550, category:"bob", island:"Andros", services:BOB_SERVICES},
+
+  // --- Private bill-pay / remittance agents ---
+  {name:"Cash N' Go, Baillou Hill Rd", lat:25.077788, lon:-77.344935, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+  {name:"Cash N' Go, Palmdale (Rosetta St)", lat:25.068567, lon:-77.3297656, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+  {name:"CashWiz, Freeport", lat:26.533819, lon:-78.696326, category:"private_agent", island:"Grand Bahama", services:AGENT_SERVICES_BILL},
+  {name:"Mobile Go Bahamas (Les Fountain Plaza)", lat:26.5223812, lon:-78.6635420, category:"private_agent", island:"Grand Bahama", services:["Mobile top-up","SunCash/UniBucks cash-in"]},
+  {name:"Omni Financial Group, Carmichael Rd", lat:25.0189298, lon:-77.3814667, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+  {name:"OMNI Financial Group, Head Office", lat:25.0771381, lon:-77.3408157, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+  {name:"OMNI, The Mall at Marathon", lat:25.0512774, lon:-77.3277126, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+  {name:"SunCash, Patton St", lat:25.0686715, lon:-77.32713, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_WALLET},
+  {name:"Payment Express, Shirley St", lat:25.0710622, lon:-77.3166816, category:"private_agent", island:"New Providence", services:AGENT_SERVICES_BILL},
+
+  // --- Capital reference ---
+  {name:"Nassau / New Providence (capital)", lat:25.0343, lon:-77.3963, category:"capital", island:"New Providence", services:["Dense concentration of all categories"]},
+];
+
+DATA.forEach(d => {
+  d.categoryLabel = CATEGORIES[d.category].label;
+  d.servicesStr = d.services.join(", ");
+});
+
+/* ---------------------------------------------------------
+   MAP
+--------------------------------------------------------- */
+const map = L.map('map', { zoomControl: true, minZoom: 6, maxZoom: 17 })
+  .setView([24.4, -76.6], 7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+  maxZoom: 19
+}).addTo(map);
+
+function markerIcon(cat){
+  const c = CATEGORIES[cat];
+  return L.divIcon({
+    className: '',
+    html: `<div style="
+        background:${c.color}; color:#fff; width:24px; height:24px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
+        border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.35); font-family:sans-serif;">
+        ${c.symbol}
+      </div>`,
+    iconSize: [24,24], iconAnchor:[12,12], popupAnchor:[0,-12]
+  });
+}
+
+const layerGroups = {};
+const markerRefs = {}; // name -> marker
+
+Object.keys(CATEGORIES).forEach(cat => { layerGroups[cat] = L.layerGroup(); });
+
+DATA.forEach(d => {
+  const marker = L.marker([d.lat, d.lon], { icon: markerIcon(d.category) });
+  const c = CATEGORIES[d.category];
+
+  const svcHtml = d.services.map(s => `<span>${s}</span>`).join('');
+  marker.bindPopup(`
+    <div class="popup-title">${d.name}</div>
+    <div class="popup-cat" style="color:${c.color}">${c.label}</div>
+    <div class="popup-row"><b>Island/Settlement:</b> ${d.island}</div>
+    <div class="popup-row mono-coords"><b>Coords:</b> ${d.lat.toFixed(4)}, ${d.lon.toFixed(4)}</div>
+    <div class="popup-services">${svcHtml}</div>
+  `);
+
+  marker.bindTooltip(d.name, { permanent:false, direction:'top', className:'place-label' });
+  marker._label = d.name;
+
+  marker.addTo(layerGroups[d.category]);
+  markerRefs[d.name] = marker;
+});
+
+Object.values(layerGroups).forEach(g => g.addTo(map));
+
+/* Zoom-dependent detail: show permanent labels only when zoomed in close */
+function updateLabelDetail(){
+  const z = map.getZoom();
+  const showLabels = z >= 11;
+  Object.values(markerRefs).forEach(m => {
+    if (m.isTooltipOpen && m.isTooltipOpen() && !showLabels) { m.closeTooltip(); }
+    m.unbindTooltip();
+    m.bindTooltip(m._label, { permanent: showLabels, direction:'top', className:'place-label', opacity: 0.92 });
+  });
+}
+map.on('zoomend', updateLabelDetail);
+updateLabelDetail();
+
+/* ---------------------------------------------------------
+   LEGEND / LAYER TOGGLES
+--------------------------------------------------------- */
+const legendEl = document.getElementById('legend');
+Object.entries(CATEGORIES).forEach(([key, c]) => {
+  const count = DATA.filter(d => d.category === key).length;
+  const row = document.createElement('label');
+  row.className = 'legend-item';
+  row.innerHTML = `
+    <input type="checkbox" checked data-cat="${key}">
+    <span class="legend-dot" style="background:${c.color}"></span>
+    <span class="legend-label">${c.label}</span>
+    <span class="legend-count">${count}</span>
+  `;
+  legendEl.appendChild(row);
+});
+
+legendEl.addEventListener('change', (e) => {
+  const cat = e.target.getAttribute('data-cat');
+  if (!cat) return;
+  if (e.target.checked) { map.addLayer(layerGroups[cat]); }
+  else { map.removeLayer(layerGroups[cat]); }
+});
+
+document.getElementById('stat-total').textContent = DATA.length;
+
+/* ---------------------------------------------------------
+   VIEW TOGGLE (Map / Table)
+--------------------------------------------------------- */
+const btnMap = document.getElementById('btn-map');
+const btnTable = document.getElementById('btn-table');
+const mapWrap = document.getElementById('map-wrap');
+const sidebar = document.getElementById('sidebar');
+const tableView = document.getElementById('table-view');
+
+btnMap.addEventListener('click', () => {
+  btnMap.classList.add('active'); btnTable.classList.remove('active');
+  mapWrap.classList.remove('hidden'); sidebar.classList.remove('hidden-for-table');
+  tableView.classList.remove('active');
+  setTimeout(() => map.invalidateSize(), 50);
+});
+btnTable.addEventListener('click', () => {
+  btnTable.classList.add('active'); btnMap.classList.remove('active');
+  mapWrap.classList.add('hidden'); sidebar.classList.add('hidden-for-table');
+  tableView.classList.add('active');
+});
+
+/* ---------------------------------------------------------
+   TABLE VIEW
+--------------------------------------------------------- */
+const tbody = document.querySelector('#data-table tbody');
+const filterCat = document.getElementById('filter-cat');
+const filterIsland = document.getElementById('filter-island');
+const searchBox = document.getElementById('search-box');
+
+Object.entries(CATEGORIES).forEach(([key,c]) => {
+  const opt = document.createElement('option');
+  opt.value = key; opt.textContent = c.label;
+  filterCat.appendChild(opt);
+});
+[...new Set(DATA.map(d => d.island))].sort().forEach(isl => {
+  const opt = document.createElement('option');
+  opt.value = isl; opt.textContent = isl;
+  filterIsland.appendChild(opt);
+});
+
+let sortKey = 'categoryLabel';
+let sortAsc = true;
+
+function renderTable(){
+  const q = searchBox.value.trim().toLowerCase();
+  const catF = filterCat.value;
+  const islF = filterIsland.value;
+
+  let rows = DATA.filter(d => {
+    if (catF && d.category !== catF) return false;
+    if (islF && d.island !== islF) return false;
+    if (q && !(d.name.toLowerCase().includes(q) || d.island.toLowerCase().includes(q) || d.servicesStr.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  rows.sort((a,b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (typeof av === 'number') return sortAsc ? av-bv : bv-av;
+    av = String(av).toLowerCase(); bv = String(bv).toLowerCase();
+    if (av < bv) return sortAsc ? -1 : 1;
+    if (av > bv) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  tbody.innerHTML = rows.map(d => {
+    const c = CATEGORIES[d.category];
+    const svc = d.services.map(s => `<span>${s}</span>`).join('');
+    return `<tr data-name="${d.name.replace(/"/g,'&quot;')}">
+      <td><b>${d.name}</b></td>
+      <td><span class="cat-pill" style="background:${c.color}">${c.label}</span></td>
+      <td>${d.island}</td>
+      <td class="mono">${d.lat.toFixed(4)}</td>
+      <td class="mono">${d.lon.toFixed(4)}</td>
+      <td class="svc-tags">${svc}</td>
+    </tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('#data-table thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.getAttribute('data-key');
+    if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; }
+    renderTable();
+  });
+});
+
+[searchBox, filterCat, filterIsland].forEach(el => el.addEventListener('input', renderTable));
+
+tbody.addEventListener('click', (e) => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const name = tr.getAttribute('data-name');
+  const d = DATA.find(x => x.name === name);
+  if (!d) return;
+  btnMap.click();
+  setTimeout(() => {
+    map.setView([d.lat, d.lon], 13, { animate:true });
+    markerRefs[d.name].openPopup();
+  }, 80);
+});
+
+renderTable();
+</script>
+</body>
+</html>
